@@ -1,297 +1,178 @@
-import React from 'react'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
-import SearchInput from '@/components/SearchInput'
-import FilterBar from '@/components/FilterBar'
-import SymbolCard from '@/components/SymbolCard'
-import Link from 'next/link'
+'use client'
 
-type HomeProps = {
-  searchParams: Promise<{
-    q?: string
-    sector?: string
-    exchange?: string
-    cap?: string
-  }>
+import React, { useState } from 'react'
+import Link from 'next/link'
+import { 
+  Calculator, 
+  Percent, 
+  BarChart3, 
+  Wallet, 
+  HelpCircle, 
+  ChevronDown, 
+  Compass, 
+  Info 
+} from 'lucide-react'
+
+type ToolCardProps = {
+  icon: React.ReactNode
+  name: string
+  description: string
+  href: string
 }
 
-export default async function Home({ searchParams }: HomeProps) {
-  const payload = await getPayload({ config })
-  const params = await searchParams
+function ToolCard({ icon, name, description, href }: ToolCardProps) {
+  return (
+    <Link 
+      href={href} 
+      className="bg-white border-thin hover:border-accent p-6 rounded-2xl shadow-sm hover:shadow-md transition-all-150 flex flex-col justify-between group relative overflow-hidden"
+    >
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-bg-subtle group-hover:bg-accent transition-colors" />
+      <div className="space-y-4">
+        <div className="p-3 bg-accent-soft text-accent rounded-xl w-fit">
+          {icon}
+        </div>
+        <h3 className="text-base font-bold text-text group-hover:text-accent transition-colors">
+          {name}
+        </h3>
+        <p className="text-xs text-text-secondary leading-relaxed font-medium">
+          {description}
+        </p>
+      </div>
+      <div className="pt-4 border-t border-border mt-4 flex items-center justify-between text-xs font-bold text-accent group-hover:text-accent-hover">
+        <span>Open tool</span>
+        <span>→</span>
+      </div>
+    </Link>
+  )
+}
 
-  const q = params.q || ''
-  const sector = params.sector || ''
-  const exchange = params.exchange || ''
-  const cap = params.cap || ''
+type FaqItemProps = {
+  question: string
+  answer: string
+}
 
-  // 1. Fetch sectors for filter & browse bar
-  const sectorsRes = await payload.find({
-    collection: 'sectors',
-    limit: 100,
-    sort: 'name',
-  })
-  const sectors = sectorsRes.docs
-
-  // 2. Fetch top movers (gainers/losers)
-  const topGainersRes = await payload.find({
-    collection: 'symbols',
-    sort: '-changePercent',
-    limit: 5,
-  })
-  const topLosersRes = await payload.find({
-    collection: 'symbols',
-    sort: 'changePercent',
-    limit: 5,
-  })
-
-  // 3. Build query for main grid
-  const whereQuery: any = {}
-  if (q) {
-    whereQuery.or = [
-      { ticker: { like: q } },
-      { companyName: { like: q } },
-    ]
-  }
-  if (sector) {
-    whereQuery.sector = { equals: sector }
-  }
-  if (exchange) {
-    whereQuery.exchange = { equals: exchange }
-  }
-  if (cap) {
-    if (cap === 'large') {
-      whereQuery.marketCap = { greater_than_or_equal: 100000000000 }
-    } else if (cap === 'mid') {
-      whereQuery.and = [
-        { marketCap: { greater_than_or_equal: 10000000000 } },
-        { marketCap: { less_than: 100000000000 } },
-      ]
-    } else if (cap === 'small') {
-      whereQuery.marketCap = { less_than: 10000000000 }
-    }
-  }
-
-  // Fetch filtered symbols
-  const symbolsRes = await payload.find({
-    collection: 'symbols',
-    where: whereQuery,
-    limit: 20,
-    sort: 'ticker',
-  })
-  const symbols = symbolsRes.docs
+function FaqItem({ question, answer }: FaqItemProps) {
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <div className="flex-1 w-full pb-16">
-      {/* FAQ Page JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Why is the market data delayed?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'We focus entirely on education rather than active trading. By delaying data by approximately 15 minutes, we provide structural context for learning and analysis without exposing users to the pressure or cost of real-time trading systems.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Can I buy or sell stocks on GAUGE.?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'No. GAUGE. is purely an educational reference site. We do not support order placement, wallet integrations, or brokerage connections.',
-                },
-              },
-            ],
-          }),
-        }}
-      />
+    <div className="border-thin rounded-2xl bg-white overflow-hidden shadow-sm">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full px-6 py-4 flex items-center justify-between text-left text-xs font-bold text-text hover:bg-bg-subtle transition-colors"
+      >
+        <span>{question}</span>
+        <ChevronDown className={`w-4 h-4 text-text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {isOpen && (
+        <div className="px-6 pb-4 pt-2 text-xs text-text-secondary leading-relaxed border-t border-border bg-bg-subtle/30">
+          {answer}
+        </div>
+      )}
+    </div>
+  )
+}
 
-      {/* 1. Hero Section */}
-      <section className="bg-bg-subtle border-b border-border py-16 px-6 text-center">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-text mb-4">
-            Understand the market <span className="text-accent">without the noise</span>
-          </h1>
-          <p className="text-sm md:text-base text-text-secondary max-w-xl mx-auto mb-8 leading-relaxed">
-            GAUGE. simplifies stock and ETF analysis. No trading, no complex wallets — just plain-English breakdowns, charts, and financial education.
-          </p>
+export default function FincueHub() {
+  const tools = [
+    {
+      icon: <Wallet className="w-5 h-5" />,
+      name: 'Budget Calculator',
+      description: 'Enter your income and expenses to visualize your spending categories and check your recommended savings rate.',
+      href: '/budget-calculator',
+    },
+    {
+      icon: <Percent className="w-5 h-5" />,
+      name: 'Loan/EMI Calculator',
+      description: 'Calculate monthly loan payments (EMI) and view a full amortization breakdown and principal repayment curve.',
+      href: '/loan-calculator',
+    },
+    {
+      icon: <BarChart3 className="w-5 h-5" />,
+      name: 'Stock Compare',
+      description: 'Select and compare up to four stock and ETF symbols side by side using delayed price data and performance metrics.',
+      href: '/stock-compare',
+    },
+    {
+      icon: <Calculator className="w-5 h-5" />,
+      name: 'Expense Tracker',
+      description: 'Log and edit your daily expenses. Data persists locally in your browser, keeping your records entirely private.',
+      href: '/expense-tracker',
+    },
+    {
+      icon: <Compass className="w-5 h-5" />,
+      name: 'Investor Quiz',
+      description: 'Take a short quiz to identify your investing risk tolerance and see matching educational portfolio profiles.',
+      href: '/investor-quiz',
+    },
+  ]
 
-          <SearchInput />
-          <p className="text-xs text-text-muted mt-3 font-medium">
-            ⚠️ Prices are delayed by ~15 minutes · For educational reference only
+  const faqs = [
+    {
+      question: 'Is my data saved anywhere?',
+      answer: 'No. Fincue is designed as a completely client-side tool. None of the budget numbers, loans, or expenses you input reach any database. The Expense Tracker stores data directly inside your browser using localStorage, and it remains there unless you clear your browser history.',
+    },
+    {
+      question: 'Is this financial advice?',
+      answer: 'Absolutely not. All tools, charts, and results on Fincue are purely illustrative and intended for educational purposes only. Always consult a licensed financial advisor before making any investment or budgeting decisions.',
+    },
+    {
+      question: 'Do I need an account or sign up?',
+      answer: 'No. Fincue has no login, sign-up forms, or premium tiers. Every tool is 100% free and instantly usable right from the page.',
+    },
+  ]
+
+  return (
+    <div className="max-w-6xl mx-auto px-6 py-12 md:py-16 space-y-16 flex-1 w-full">
+      {/* Hero */}
+      <section className="text-center space-y-4 max-w-3xl mx-auto py-4">
+        <span className="text-[9px] uppercase tracking-widest font-black text-accent bg-accent-soft px-3 py-1 rounded-full border border-accent/15">
+          100% Free & Open Source
+        </span>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-text leading-tight">
+          Small tools to help you understand your money.
+        </h1>
+        <p className="text-xs md:text-sm text-text-secondary leading-relaxed font-semibold max-w-xl mx-auto">
+          No signup. No trading. Just fast, clear financial calculators and comparisons to map out your finances.
+        </p>
+      </section>
+
+      {/* Tools Grid */}
+      <section id="tools-grid" className="scroll-mt-24">
+        <div className="text-center mb-8">
+          <h2 className="text-lg font-black text-text">Choose a Tool</h2>
+          <p className="text-xs text-text-muted mt-1">Select from our list of standalone utility apps</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tools.map((tool) => (
+            <ToolCard key={tool.name} {...tool} />
+          ))}
+        </div>
+      </section>
+
+      {/* Why Fincue Info Section */}
+      <section className="bg-bg-subtle border-thin rounded-3xl p-8 max-w-4xl mx-auto flex flex-col md:flex-row gap-6 items-center shadow-sm">
+        <div className="p-4 bg-white rounded-2xl border-thin text-accent shadow-sm shrink-0">
+          <Info className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-sm font-black text-text uppercase tracking-wider">Why We Built Fincue</h3>
+          <p className="text-xs text-text-secondary leading-relaxed font-medium">
+            Financial platforms have become bloated with alerts, ads, and login requests. Fincue is the opposite. 
+            We build simple, clean calculators with zero trackers, cookies, or corporate affiliations. 
+            Whether you are evaluating a car loan or checking a stock price, our tools serve as a quiet, reference sandbox.
           </p>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-6 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Main Listing Section (2 columns on large screen) */}
-        <div className="lg:col-span-2">
-          {/* Section: Sector Strip */}
-          <div className="mb-8">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">
-              Browse by Sector
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {sectors.map((s) => (
-                <Link
-                  key={s.id}
-                  href={`/sectors/${s.slug}`}
-                  className="px-3.5 py-1.5 bg-bg-subtle hover:bg-accent-soft border-thin hover:border-accent text-xs font-medium text-text-secondary hover:text-accent rounded-full transition-all-150"
-                >
-                  {s.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Section: Filters */}
-          <div className="flex items-center justify-between border-t border-border pt-4">
-            <h2 className="text-xl font-bold tracking-tight text-text">
-              Markets Directory
-            </h2>
-            <span className="text-xs font-medium text-text-muted">
-              Showing {symbols.length} tickers
-            </span>
-          </div>
-          <FilterBar sectors={sectors.map(s => ({ id: String(s.id), name: String(s.name), slug: String(s.slug) }))} />
-
-          {/* Section: Symbol Grid */}
-          {symbols.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {symbols.map((symbol) => (
-                <SymbolCard
-                  key={symbol.id}
-                  ticker={symbol.ticker}
-                  companyName={symbol.companyName}
-                  lastPrice={symbol.lastPrice}
-                  changePercent={symbol.changePercent}
-                  priceHistory={symbol.priceHistory}
-                  exchange={symbol.exchange}
-                  lastRefreshedAt={symbol.lastRefreshedAt}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="bg-bg-subtle border-thin rounded-card p-12 text-center my-6">
-              <span className="text-4xl block mb-2">🔍</span>
-              <h4 className="text-sm font-bold text-text mb-1">No Tickers Found</h4>
-              <p className="text-xs text-text-secondary max-w-sm mx-auto">
-                We couldn't find any stocks or ETFs matching your active search filters. Try clearing your filters or typing another ticker.
-              </p>
-            </div>
-          )}
+      {/* FAQ Accordion */}
+      <section className="max-w-2xl mx-auto space-y-6">
+        <div className="text-center">
+          <h2 className="text-base font-black text-text">Frequently Asked Questions</h2>
         </div>
-
-        {/* Sidebar: Trending Movers (1 column) */}
-        <div className="space-y-8">
-          {/* Top Gainers */}
-          <div className="bg-white border-thin rounded-card p-5 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-border pb-3 mb-4">
-              <span className="text-gain font-semibold">📈</span>
-              <h3 className="text-sm font-bold tracking-tight text-text">Top Gainers</h3>
-              <span className="text-[10px] text-text-muted ml-auto font-medium">Delayed</span>
-            </div>
-            <div className="divide-y divide-border">
-              {topGainersRes.docs.map((g) => (
-                <Link
-                  key={g.id}
-                  href={`/markets/${g.ticker}`}
-                  className="flex items-center justify-between py-2.5 hover:bg-bg-subtle px-1 rounded transition-colors group"
-                >
-                  <div>
-                    <span className="text-xs font-bold text-text group-hover:text-accent select-all">
-                      {g.ticker}
-                    </span>
-                    <span className="text-[10px] text-text-secondary block font-medium">
-                      {g.companyName}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-semibold tabular-nums block text-text">
-                      ${g.lastPrice.toFixed(2)}
-                    </span>
-                    <span className="text-[10px] text-gain font-bold tabular-nums">
-                      +{g.changePercent.toFixed(2)}%
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Top Losers */}
-          <div className="bg-white border-thin rounded-card p-5 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-border pb-3 mb-4">
-              <span className="text-loss font-semibold">📉</span>
-              <h3 className="text-sm font-bold tracking-tight text-text">Top Losers</h3>
-              <span className="text-[10px] text-text-muted ml-auto font-medium">Delayed</span>
-            </div>
-            <div className="divide-y divide-border">
-              {topLosersRes.docs.map((l) => (
-                <Link
-                  key={l.id}
-                  href={`/markets/${l.ticker}`}
-                  className="flex items-center justify-between py-2.5 hover:bg-bg-subtle px-1 rounded transition-colors group"
-                >
-                  <div>
-                    <span className="text-xs font-bold text-text group-hover:text-accent select-all">
-                      {l.ticker}
-                    </span>
-                    <span className="text-[10px] text-text-secondary block font-medium">
-                      {l.companyName}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-semibold tabular-nums block text-text">
-                      ${l.lastPrice.toFixed(2)}
-                    </span>
-                    <span className="text-[10px] text-loss font-bold tabular-nums">
-                      {l.changePercent.toFixed(2)}%
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SEO & FAQ Block */}
-      <section className="max-w-4xl mx-auto px-6 mt-16 pt-12 border-t border-border">
-        <h2 className="text-xl font-bold tracking-tight text-text mb-4">
-          Learn How Market Pricing Works
-        </h2>
-        <p className="text-xs text-text-secondary leading-relaxed mb-8">
-          This educational website is designed to demystify financial indexes, stocks, ETFs, and market terminology. Financial indices represent portfolios of investment holdings (e.g. technology, health, industrials) compiled to evaluate sector growth. When pricing indexes fluctuate, it is a reflection of aggregate changes in corporate evaluations, driven by interest rates, reports, and buyer volume. GAUGE. provides transparent, delayed metrics to explain these indicators clearly without facilitating any trading execution or financial brokerage services.
-        </p>
-
-        {/* FAQ Accordion */}
-        <h3 className="text-sm font-bold uppercase tracking-wider text-text-secondary mb-4">
-          Frequently Asked Questions
-        </h3>
-        <div className="space-y-4">
-          <div className="bg-bg-subtle border-thin rounded-card p-4">
-            <h4 className="text-xs font-bold text-text mb-2">
-              Why is the market data delayed?
-            </h4>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              We focus entirely on education rather than active trading. By delaying data by approximately 15 minutes, we provide structural context for learning and analysis without exposing users to the pressure or cost of real-time trading systems.
-            </p>
-          </div>
-
-          <div className="bg-bg-subtle border-thin rounded-card p-4">
-            <h4 className="text-xs font-bold text-text mb-2">
-              Can I buy or sell stocks on GAUGE.?
-            </h4>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              No. GAUGE. is purely an educational reference site. We do not support order placement, wallet integrations, or brokerage connections.
-            </p>
-          </div>
+        <div className="space-y-3">
+          {faqs.map((faq) => (
+            <FaqItem key={faq.question} {...faq} />
+          ))}
         </div>
       </section>
     </div>

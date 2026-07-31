@@ -2,30 +2,35 @@ import React from 'react'
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16 flex-1 w-full">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text mb-4 border-b border-border pb-4">
+    <div className="max-w-3xl mx-auto px-6 py-16 flex-1 w-full space-y-6">
+      <h1 className="text-3xl font-black text-text border-b border-border pb-4">
         Privacy Policy
       </h1>
-      <p className="text-xs text-text-secondary leading-relaxed mb-4">
+      <p className="text-xs text-text-muted">
         Last Updated: July 2026
       </p>
-      <p className="text-sm text-text-secondary leading-relaxed mb-6">
-        At GAUGE., your privacy is of extreme importance to us. As an educational portal, we do not require account registration for browsing market data, we do not integrate tracking wallets, and we do not sell customer email lists.
+      
+      <p className="text-xs text-text-secondary leading-relaxed font-semibold">
+        At Fincue, your privacy is paramount. Because we are an educational sandbox, we design our services to require as little of your personal information as possible.
       </p>
 
-      <h2 className="text-lg font-bold text-text mt-8 mb-3">1. Information We Collect</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        We only collect information that you explicitly submit to us. If you fill out the Contact Form, we receive your name, email address, subject, and message. This information is stored in our secure database purely to answer your query.
+      <h2 className="text-lg font-bold text-text pt-4">1. No Database Collection</h2>
+      <p className="text-xs text-text-secondary leading-relaxed font-medium">
+        We do not maintain databases of user records, budgets, loans, or expense logs. When you input calculations on Fincue, 
+        they are processed locally in your browser memory and discarded when you navigate away.
       </p>
 
-      <h2 className="text-lg font-bold text-text mt-8 mb-3">2. Third-Party Analytics</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        We may render standard operator-injected tracking scripts (such as Google Analytics or Search Console tags) to analyze website traffic. These scripts do not collect sensitive investment data, since you cannot execute any trades on GAUGE.
+      <h2 className="text-lg font-bold text-text pt-4">2. Local Browser Storage</h2>
+      <p className="text-xs text-text-secondary leading-relaxed font-medium">
+        The Expense Tracker tool utilizes browser <code>localStorage</code> to keep your entries available across sessions. 
+        This data stays strictly on your physical machine. We have no way to access, retrieve, or delete your transaction history. 
+        If you wish to clear this history, you can do so in the settings of your web browser.
       </p>
 
-      <h2 className="text-lg font-bold text-text mt-8 mb-3">3. Cookies</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        We use cookies to maintain basic administrator sessions for logging into the Payload CMS. Regular visitors do not have tracking cookies enabled.
+      <h2 className="text-lg font-bold text-text pt-4">3. External Links & APIs</h2>
+      <p className="text-xs text-text-secondary leading-relaxed font-medium">
+        Our Stock Compare tool fetches price information through our server to keep APIs secure. 
+        No identifying details or personal financial profiles are transmitted during these fetches.
       </p>
     </div>
   )

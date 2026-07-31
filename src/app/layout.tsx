@@ -3,7 +3,6 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import InjectedScripts from '@/components/InjectedScripts'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -11,8 +10,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Indx — Market Learning & Prices',
-  description: 'Understand the stock market and ETFs in plain English without the trading noise.',
+  title: 'Fincue — A Small Finance Tools Hub',
+  description: 'Simple, free finance calculators and tools to help you understand your money. No login or data collection required.',
 }
 
 export default function RootLayout({
@@ -22,15 +21,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased font-sans`}>
-      <head>
-        <InjectedScripts position="head" />
-      </head>
       <body className="min-h-full flex flex-col bg-bg text-text">
-        <InjectedScripts position="bodyStart" />
         <Header />
         <main className="flex-grow flex flex-col">{children}</main>
         <Footer />
-        <InjectedScripts position="bodyEnd" />
       </body>
     </html>
   )

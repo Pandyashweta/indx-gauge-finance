@@ -1,47 +1,78 @@
 import React from 'react'
 import Link from 'next/link'
-import MarketDisclosure from '@/components/MarketDisclosure'
+import { Info, HelpCircle } from 'lucide-react'
 
 export default function HowThisWorksPage() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16 flex-1 w-full">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text mb-4 border-b border-border pb-4">
-        How GAUGE. Works
+    <div className="max-w-3xl mx-auto px-6 py-16 flex-1 w-full space-y-6">
+      <h1 className="text-3xl font-black text-text border-b border-border pb-4">
+        How Fincue Works
       </h1>
 
-      <p className="text-sm text-text-secondary leading-relaxed mb-6">
-        GAUGE. is designed as a calm, educational finance portal. Understanding how our site retrieves data, displays metrics, and maintains compliance is essential.
+      <p className="text-xs text-text-secondary leading-relaxed font-semibold">
+        Fincue is built to be lightweight, fast, and secure. Understanding how each tool operates helps you make the most of them.
       </p>
 
-      <h2 className="text-xl font-bold text-text mt-8 mb-3">1. Delayed Stock & ETF Quotes</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        All price data shown across our markets directory, sector aggregates, and side-by-side comparison tables is delayed by approximately 15 minutes. We retrieve quotes from public data APIs and cache them in our local database.
-      </p>
+      <div className="space-y-6 pt-4">
+        {/* Section 1 */}
+        <div className="space-y-2">
+          <h2 className="text-sm font-bold text-text flex items-center gap-2">
+            <span className="h-2 w-2 bg-accent rounded-full"></span>
+            1. Standalone Calculators (Budget, Loan, Quiz)
+          </h2>
+          <p className="text-xs text-text-secondary leading-relaxed font-medium pl-4">
+            These tools run entirely in your web browser. When you type in your income, expenses, or loan terms, 
+            the math is calculated in React state instantly. There are no network requests sent to our server to compute these values.
+          </p>
+        </div>
 
-      <h2 className="text-xl font-bold text-text mt-8 mb-3">2. Data Provider</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        Our primary data provider is <strong>Twelve Data</strong>. When our automatic synchronizer runs, it updates local symbol listings with the latest delayed closing prices. If no API key is available or rate limits are reached, the system operates in a simulated local mock mode to ensure pages remain responsive and navigable.
-      </p>
+        {/* Section 2 */}
+        <div className="space-y-2">
+          <h2 className="text-sm font-bold text-text flex items-center gap-2">
+            <span className="h-2 w-2 bg-accent rounded-full"></span>
+            2. Local Storage (Expense Tracker)
+          </h2>
+          <p className="text-xs text-text-secondary leading-relaxed font-medium pl-4">
+            To make the Expense Tracker useful, we save your logged transactions so they persist when you refresh. 
+            Instead of a database, we save this data inside your browser's <code>localStorage</code>. 
+            Because this data lives strictly on your computer, your transactions are completely private. 
+            Note that clearing your browser cache or site data will delete your logs.
+          </p>
+        </div>
 
-      <h2 className="text-xl font-bold text-text mt-8 mb-3">3. No Trading & No Brokerage Integrations</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        GAUGE. is strictly a reference tool. We do not permit users to create accounts for trading, connect wallets, link brokerages, or place live orders. Because there are no financial transactions or real capital at risk, you can learn about stock movements in a relaxed, risk-free context.
-      </p>
+        {/* Section 3 */}
+        <div className="space-y-2">
+          <h2 className="text-sm font-bold text-text flex items-center gap-2">
+            <span className="h-2 w-2 bg-accent rounded-full"></span>
+            3. Stock Market Data & Fallbacks (Stock Compare)
+          </h2>
+          <p className="text-xs text-text-secondary leading-relaxed font-medium pl-4">
+            Our Stock Compare page fetches quotes and profiles using a server-side route handler to protect API credentials. 
+            The market prices are delayed by approximately 15 minutes. 
+            If the external data API is rate-limited or unavailable, our system automatically falls back to an intelligent mock service that simulates price movements. 
+            This keeps the comparison table fully interactive and responsive.
+          </p>
+        </div>
+      </div>
 
-      <h2 className="text-xl font-bold text-text mt-8 mb-3">4. Interactive Glossaries & Explanations</h2>
-      <p className="text-xs text-text-secondary leading-relaxed mb-6">
-        You will see dotted underlines with a small info icon (ⓘ) next to statistical headings like Market Cap, P/E Ratio, and Dividend Yield. Hovering or tapping these labels displays a popup containing their definitions. You can click on the term link to view the complete glossary page explaining the metric.
-      </p>
+      {/* Advisory Callout */}
+      <div className="bg-accent-soft/30 border border-accent/20 rounded-2xl p-5 flex gap-4 items-start mt-8">
+        <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <h4 className="text-xs font-bold text-text uppercase tracking-wider">Reference Disclaimer</h4>
+          <p className="text-xs text-text-secondary leading-relaxed font-semibold">
+            All outputs generated by our tools are estimates. Actual loan rates, bank calculations, tax brackets, 
+            and stock purchase orders will vary depending on your provider, exchange, and time of execution.
+          </p>
+        </div>
+      </div>
 
-      {/* Embedded Market Disclosure */}
-      <MarketDisclosure />
-
-      <div className="mt-12 pt-6 border-t border-border flex items-center justify-between text-xs font-semibold">
+      <div className="mt-12 pt-6 border-t border-border flex items-center justify-between text-xs font-bold">
         <Link href="/about" className="text-accent hover:underline">
-          ← About GAUGE.
+          ← About Fincue
         </Link>
         <Link href="/contact" className="text-accent hover:underline">
-          Contact the Operator →
+          Contact us →
         </Link>
       </div>
     </div>

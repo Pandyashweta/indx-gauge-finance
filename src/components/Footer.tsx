@@ -1,80 +1,65 @@
+'use client'
+
+import React from 'react'
 import Link from 'next/link'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 
-export default async function Footer() {
-  const payload = await getPayload({ config })
-  const settings = await payload.findGlobal({
-    slug: 'site-settings',
-  })
-
-  const disclosure = settings?.footerDisclosureText || 
-    'Prices shown are delayed and provided for educational purposes only — not real-time, not investment advice, and not a recommendation to buy or sell. Indx is an independent learning resource. We are not a brokerage and do not execute trades.'
+export default function Footer() {
+  const currentYear = new Date().getFullYear()
 
   return (
     <footer className="w-full bg-white border-t border-border mt-auto py-12 px-6 md:px-12">
       <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-        {/* Logo and Brand Info */}
-        <div className="col-span-2 md:col-span-1">
-          <Link href="/" className="flex items-center gap-2 mb-4 font-bold text-lg tracking-tight text-text">
-            <span className="h-2 w-2 rounded-full bg-accent"></span>
-            {settings?.siteName || 'Indx'}
-          </Link>
-          <p className="text-xs text-text-secondary leading-relaxed max-w-xs">
-            Learn to navigate and understand the stock market with plain-language metrics and interactive tools.
-          </p>
-        </div>
-
-        {/* Column 1: Market Directories */}
+        {/* Column 1: Tools */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Markets</h4>
-          <ul className="space-y-2 text-xs font-medium text-text-secondary">
-            <li><Link href="/markets" className="hover:text-accent transition-colors">Browse Tickers</Link></li>
-            <li><Link href="/sectors" className="hover:text-accent transition-colors">Market Sectors</Link></li>
-            <li><Link href="/compare" className="hover:text-accent transition-colors">Compare Tickers</Link></li>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Tools</h4>
+          <ul className="space-y-2 text-xs font-semibold text-text-secondary">
+            <li><Link href="/budget-calculator" className="hover:text-accent transition-colors">Budget Calculator</Link></li>
+            <li><Link href="/loan-calculator" className="hover:text-accent transition-colors">Loan/EMI Calculator</Link></li>
+            <li><Link href="/stock-compare" className="hover:text-accent transition-colors">Stock Compare</Link></li>
+            <li><Link href="/expense-tracker" className="hover:text-accent transition-colors">Expense Tracker</Link></li>
+            <li><Link href="/investor-quiz" className="hover:text-accent transition-colors">Investor Quiz</Link></li>
           </ul>
         </div>
 
         {/* Column 2: Resources */}
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Resources</h4>
-          <ul className="space-y-2 text-xs font-medium text-text-secondary">
-            <li><Link href="/guides" className="hover:text-accent transition-colors">Evergreen Guides</Link></li>
-            <li><Link href="/glossary" className="hover:text-accent transition-colors">A-Z Glossary</Link></li>
-            <li><Link href="/blog" className="hover:text-accent transition-colors">Market Commentary</Link></li>
+          <ul className="space-y-2 text-xs font-semibold text-text-secondary">
+            <li><Link href="/about" className="hover:text-accent transition-colors">About Us</Link></li>
+            <li><Link href="/how-this-works" className="hover:text-accent transition-colors">How This Works</Link></li>
+            <li><Link href="/contact" className="hover:text-accent transition-colors">Contact</Link></li>
           </ul>
         </div>
 
-        {/* Column 3: Legal & Support */}
+        {/* Column 3: Legal */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Product Info</h4>
-          <ul className="space-y-2 text-xs font-medium text-text-secondary">
-            <li><Link href="/about" className="hover:text-accent transition-colors">About Us</Link></li>
-            <li><Link href="/how-this-works" className="hover:text-accent transition-colors">How This Works</Link></li>
-            <li><Link href="/contact" className="hover:text-accent transition-colors">Contact Operator</Link></li>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Legal</h4>
+          <ul className="space-y-2 text-xs font-semibold text-text-secondary">
             <li><Link href="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
-            <li><Link href="/terms" className="hover:text-accent transition-colors">Terms of Service</Link></li>
+            <li><Link href="/terms" className="hover:text-accent transition-colors">Terms of Use</Link></li>
+            <li><Link href="/disclaimer" className="hover:text-accent transition-colors">Disclaimer</Link></li>
           </ul>
+        </div>
+
+        {/* Column 4: About Fincue */}
+        <div>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-text mb-4">Fincue</h4>
+          <p className="text-xs text-text-secondary leading-relaxed mb-4 font-medium">
+            Small, free finance tools to help you understand your money and the market — no signup required.
+          </p>
+          <div className="flex gap-3 text-xs text-text-muted">
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">Twitter</a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">GitHub</a>
+          </div>
         </div>
       </div>
 
-      {/* Global Disclaimer & Attribution */}
-      <div className="max-w-6xl mx-auto pt-8 border-t border-border flex flex-col gap-4">
-        <p className="text-[11px] text-text-muted leading-relaxed text-center md:text-left">
-          {disclosure}
+      {/* Bottom Bar */}
+      <div className="max-w-6xl mx-auto pt-8 border-t border-border text-center md:text-left space-y-4">
+        <p className="text-[11px] text-text-muted leading-relaxed">
+          © {currentYear} Fincue. All tools are for educational purposes only and do not constitute financial advice. 
+          Market data is delayed and provided via Finnhub. Not affiliated with any bank, broker, or exchange.
         </p>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] text-text-muted">
-          <span>
-            © {new Date().getFullYear()} {settings?.siteName || 'Indx'}. All rights reserved.
-          </span>
-          <span>
-            Data delayed by ~15 minutes. Financial data provided by{' '}
-            <a href="https://twelvedata.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
-              Twelve Data
-            </a>{' '}
-            terms of service apply.
-          </span>
-        </div>
       </div>
     </footer>
   )
